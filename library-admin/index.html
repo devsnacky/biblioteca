@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Panel de Administrador - Biblioteca</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        background: #f3f6fa;
+        display: flex;
+        transition: 0.3s;
+    }
+
+    /* MODO OSCURO */
+    body.dark {
+        background: #121212;
+        color: white;
+    }
+
+    body.dark section {
+        background: #1e1e1e;
+        color: white;
+        box-shadow: 0 2px 5px #0009;
+    }
+
+    body.dark aside {
+        background: #0d1117;
+    }
+
+    body.dark h1, body.dark h2 {
+        color: white;
+    }
+
+    body.dark th {
+        background: #333;
+        color: white;
+    }
+
+    body.dark td {
+        border-bottom: 1px solid #555;
+    }
+
+    /* SIDEBAR */
+    aside {
+        width: 240px;
+        background: #1b2533;
+        height: 100vh;
+        color: white;
+        padding: 20px;
+        position: fixed;
+        transition: 0.3s;
+    }
+
+    aside h2 {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    aside ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    aside ul li {
+        margin: 15px 0;
+    }
+
+    aside a {
+        color: white;
+        text-decoration: none;
+        font-size: 18px;
+        display: block;
+        padding: 8px;
+        border-radius: 6px;
+        transition: 0.3s;
+    }
+
+    aside a:hover {
+        background: #304156;
+    }
+
+    /* MAIN */
+    main {
+        margin-left: 260px;
+        padding: 20px;
+        width: 100%;
+    }
+
+    h1 {
+        color: #1b2533;
+    }
+
+    section {
+        background: white;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px #0002;
+        transition: 0.3s;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #ccc;
+        text-align: left;
+    }
+
+    th {
+        background: #dfe6ee;
+    }
+
+    button {
+        padding: 6px 12px;
+        border: none;
+        background: #4a90e2;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #357ac8;
+    }
+
+    select {
+        padding: 6px;
+    }
+
+    .notif-box {
+        background: #e9f0ff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 10px;
+        border-left: 5px solid #4a90e2;
+    }
+
+    /* Reportes */
+    .preview-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-right: 8px;
+        margin-top: 8px;
+        border: 1px solid #ccc;
+    }
+
+    /* TARJETAS */
+    .dashboard-cards {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .card {
+        flex: 1;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px #0002;
+        text-align: center;
+        transition: 0.3s;
+    }
+
+    body.dark .card {
+        background: #1e1e1e;
+        color: white;
+    }
+
+    .card h3 {
+        margin: 0;
+        font-size: 22px;
+    }
+
+    .card p {
+        font-size: 30px;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    /* BOTÓN MODO OSCURO */
+    #modoBtn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #222;
+        padding: 8px 15px;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- BOTÓN MODO OSCURO -->
+<button id="modoBtn">🌙 Modo oscuro</button>
+
+<!-- SIDEBAR -->
+<aside>
+    <h2>Admin Panel</h2>
+    <ul>
+        <li><a href="#catalogo">Catálogo</a></li>
+        <li><a href="#reservaciones">Reservaciones</a></li>
+        <li><a href="#prestamos">Préstamos</a></li>
+        <li><a href="#usuarios">Usuarios</a></li>
+        <li><a href="#reportes">Reportes</a></li>
+    </ul>
+</aside>
+
+<!-- MAIN -->
+<main>
+<h1>Panel de Administración</h1>
+
+<!-- TARJETAS -->
+<div class="dashboard-cards">
+    <div class="card">
+        <h3>📚 Total de libros</h3>
+        <p id="countLibros">0</p>
+    </div>
+
+    <div class="card">
+        <h3>👤 Usuarios registrados</h3>
+        <p id="countUsuarios">0</p>
+    </div>
+
+    <div class="card">
+        <h3>📘 Préstamos activos</h3>
+        <p id="countActivos">0</p>
+    </div>
+</div>
+
+<!-- ========================================= -->
+<!-- GESTIÓN DE CATÁLOGO -->
+<!-- ========================================= -->
+<section id="catalogo">
+    <h2>Gestión de Catálogo</h2>
+    <button>Agregar libro</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Estado del libro</th>
+                <th>Cambiar estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaLibros">
+            <tr>
+                <td>El Principito</td>
+                <td>Antoine de Saint-Exupéry</td>
+                <td class="estadoLibro">Disponible</td>
+
+                <td>
+                    <select class="libroSelect">
+                        <option>Disponible</option>
+                        <option>Prestado</option>
+                        <option>Reservado</option>
+                        <option>No disponible</option>
+                        <option>En mantenimiento</option>
+                    </select>
+                </td>
+
+                <td><button>Editar</button> <button>Eliminar</button></td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ========================================= -->
+<!-- SISTEMA DE RESERVACIONES -->
+<!-- ========================================= -->
+<section id="reservaciones">
+    <h2>Gestión de Reservaciones</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Libro</th>
+                <th>Fecha reserva</th>
+                <th>Fecha límite</th>
+                <th>Estado</th>
+                <th>Cambiar estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Alejandro</td>
+                <td>El Hobbit</td>
+                <td>10/02/2025</td>
+                <td>13/02/2025</td>
+                <td class="estado">Pendiente de recoger</td>
+
+                <td>
+                    <select class="estadoSelect">
+                        <option>Pendiente de recoger</option>
+                        <option>Prestado</option>
+                        <option>No recogida</option>
+                        <option>Cancelada</option>
+                        <option>Completada</option>
+                    </select>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ========================================= -->
+<!-- SISTEMA DE PRÉSTAMOS -->
+<!-- ========================================= -->
+<section id="prestamos">
+    <h2>Gestión de Préstamos</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Libro</th>
+                <th>Fecha de préstamo</th>
+                <th>Fecha de devolución</th>
+                <th>Estado</th>
+                <th>Cambiar Estado</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaPrestamos">
+            <tr>
+                <td>Alejandro</td>
+                <td>El Hobbit</td>
+                <td>11/02/2025</td>
+                <td>18/02/2025</td>
+                <td class="estadoPrestamo">Activo</td>
+
+                <td>
+                    <select class="prestamoSelect">
+                        <option>Activo</option>
+                        <option>Devuelto</option>
+                        <option>Retraso</option>
+                    </select>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ========================================= -->
+<!-- GESTIÓN DE USUARIOS -->
+<!-- ========================================= -->
+<section id="usuarios">
+    <h2>Gestión de Usuarios</h2>
+    <button>Agregar usuario</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Tipo</th>
+                <th>Préstamos activos</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody id="tablaUsuarios">
+            <tr>
+                <td>Alejandro</td>
+                <td>20204567</td>
+                <td>Alumno</td>
+                <td>1</td>
+                <td>Activo</td>
+                <td><button>Editar</button> <button>Eliminar</button></td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- ========================================= -->
+<!-- SISTEMA DE REPORTES -->
+<!-- ========================================= -->
+<section id="reportes">
+    <h2>Reportes de libros</h2>
+
+    <h3>Reportes recibidos</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Libro</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th>Fotos</th>
+                <th>Estado</th>
+                <th>Cambiar estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>Marisol</td>
+                <td>El Principito</td>
+                <td>Daño físico</td>
+                <td>La portada está rasgada.</td>
+
+                <td>
+                    <img src="https://via.placeholder.com/80" class="preview-img">
+                </td>
+
+                <td class="estadoReporte">Pendiente</td>
+
+                <td>
+                    <select class="reporteSelect">
+                        <option>Pendiente</option>
+                        <option>En revisión</option>
+                        <option>Resuelto</option>
+                        <option>Rechazado</option>
+                    </select>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+<!-- ========================================= -->
+
+
+</main>
+
+<script>
+/* ===========================
+ CONTADORES AUTOMÁTICOS
+=========================== */
+
+function actualizarContadores() {
+    document.getElementById("countLibros").textContent =
+        document.querySelectorAll("#tablaLibros tr").length;
+
+    document.getElementById("countUsuarios").textContent =
+        document.querySelectorAll("#tablaUsuarios tr").length;
+
+    document.getElementById("countActivos").textContent =
+        document.querySelectorAll(".estadoPrestamo").length;
+}
+
+actualizarContadores();
+
+/* ===========================
+ ESTADO RESERVACIONES
+=========================== */
+document.querySelectorAll(".estadoSelect").forEach(select => {
+    select.addEventListener("change", function() {
+        const estadoCelda = this.closest("tr").querySelector(".estado");
+        estadoCelda.textContent = this.value;
+    });
+});
+
+/* ===========================
+ ESTADO PRÉSTAMOS
+=========================== */
+document.querySelectorAll(".prestamoSelect").forEach(select => {
+    select.addEventListener("change", function() {
+        const estadoCelda = this.closest("tr").querySelector(".estadoPrestamo");
+        estadoCelda.textContent = this.value;
+
+        actualizarContadores();
+    });
+});
+
+/* ===========================
+ ESTADO REPORTES
+=========================== */
+document.querySelectorAll(".reporteSelect").forEach(select => {
+    select.addEventListener("change", function() {
+        const estadoCelda = this.closest("tr").querySelector(".estadoReporte");
+        estadoCelda.textContent = this.value;
+    });
+});
+
+/* ===========================
+ ESTADO LIBROS (CATÁLOGO)
+=========================== */
+document.querySelectorAll(".libroSelect").forEach(select => {
+    select.addEventListener("change", function() {
+        const estadoCelda = this.closest("tr").querySelector(".estadoLibro");
+        estadoCelda.textContent = this.value;
+    });
+});
+
+/* ===========================
+ MODO OSCURO
+=========================== */
+document.getElementById("modoBtn").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    document.getElementById("modoBtn").textContent =
+        document.body.classList.contains("dark")
+        ? "☀️ Modo claro"
+        : "🌙 Modo oscuro";
+});
+</script>
+
+</body>
+</html>
